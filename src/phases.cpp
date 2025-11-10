@@ -1,6 +1,53 @@
 #include "internal.hpp"
+#include <fstream>
+#include <string>
+#include <iostream>
 
 namespace CaDiCaL {
+
+void Internal::read_init_phases_from_file(const std::string &path) {
+    std::ifstream file(path);
+    if (!file.is_open()) {
+        std::cerr << "[CaDiCaL] Failed to open phase init file: " << path << std::endl;
+        return;
+    }
+
+    std::string token;
+    int var = 1;  // 1-based
+    int n_pos = 0, n_neg = 0, n_skip = 0, n_unknown = 0;
+
+    while (file >> token) {
+        if (var > max_var) break;
+
+        if (token == "1") {
+            phases.saved[var] = 1;    // true phase
+            n_pos++;
+        } else if (token == "0") {
+            phases.saved[var] = -1;   // false phase
+            n_neg++;
+        } else if (token == "d" || token == "D") {
+            // don't care: leave default
+            n_skip++;
+        } else {
+            std::cerr << "[CaDiCaL] Warning: unknown token '" << token
+                      << "' at var " << var << ", treating as don't care.\n";
+            n_unknown++;
+        }
+        var++;
+    }
+    file.close();
+    // std::cout << "[CaDiCaL] Initialized " << initialized
+    //           << " variable phases from file: " << path << " (max_var=" << max_var << ")\n";
+    std::cout << "[CaDiCaL] Init phases parsed from '" << path
+              << "': +1=" << n_pos
+              << ", -1=" << n_neg
+              << ", skipped=" << n_skip
+              << ", unknown=" << n_unknown
+              << ", total=" << (var-1)
+              << " of max_var=" << max_var << std::endl;
+
+}
+
 
 void Internal::copy_phases (vector<signed char> &dst) {
   START (copy);

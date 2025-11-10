@@ -366,7 +366,7 @@ int App::main (int argc, char **argv) {
   init ();
 
   // Set all argument option values to not used yet.
-
+  const char *init_phase_file = 0;
   const char *preprocessing_specified = 0, *optimization_specified = 0;
   const char *read_solution_path = 0, *write_result_path = 0;
   const char *dimacs_path = 0, *proof_path = 0;
@@ -443,6 +443,14 @@ int App::main (int argc, char **argv) {
     } else if (is_no_color_option (argv[i])) {
       tout.force_no_colors ();
       terr.force_no_colors ();
+    } else if (!strcmp (argv[i], "--init-phase-file")) {
+      if (++i == argc)
+        APPERR ("argument to '--init-phase-file' missing");
+      else if (init_phase_file)
+        APPERR ("multiple init phase files specified '--init-phase-file %s' and '--init-phase-file %s'",
+                init_phase_file, argv[i]);
+      else
+        init_phase_file = argv[i];
     } else if (!strcmp (argv[i], "--witness") ||
                !strcmp (argv[i], "--witness=true") ||
                !strcmp (argv[i], "--witness=1"))
@@ -701,13 +709,22 @@ int App::main (int argc, char **argv) {
                    help.c_str ());
   bool incremental;
   vector<int> cube_literals;
-  if (dimacs_path)
+  if (dimacs_path){
     err = solver->read_dimacs (dimacs_path, max_var, force_strict_parsing,
                                incremental, cube_literals);
-  else
+  } else {
     err = solver->read_dimacs (stdin, dimacs_name, max_var,
                                force_strict_parsing, incremental,
                                cube_literals);
+  }
+  if (!err && init_phase_file) {
+    if (solver->internal) {
+        solver->internal->read_init_phases_from_file(init_phase_file); //phases.saved
+        solver->internal->force_saved_phase = true;
+    } else {
+        fprintf(stderr, "[CaDiCaL] Warning: internal solver state not initialized yet.\n");
+    }
+  }
   if (err)
     APPERR ("%s", err);
   if (read_solution_path) {

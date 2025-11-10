@@ -231,7 +231,9 @@ void Options::print () {
 
 void Options::usage () {
   // We prefer the macro iteration here since '[VLH]' might be '1e9' etc.
-#define OPTION(N, V, L, H, O, P, R, D) \
+  printf("  --init-phase-file=<path>  load initial variable phases (0/1,...)\n");
+
+  #define OPTION(N, V, L, H, O, P, R, D) \
   if ((L) == 0 && (H) == 1) \
     printf ("  %-26s " D " [%s]\n", "--" #N "=bool", \
             (bool) (V) ? "true" : "false"); \

@@ -124,10 +124,10 @@ struct CubesWithStatus {
 struct Internal {
 
   /*----------------------------------------------------------------------*/
-
+  void read_init_phases_from_file(const std::string &path);
   // The actual internal state of the solver is set and maintained in this
   // section.  This is currently only used for debugging and testing.
-
+  
   enum Mode {
     BLOCK = (1 << 0),
     CONDITION = (1 << 1),
