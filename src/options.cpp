@@ -232,6 +232,7 @@ void Options::print () {
 void Options::usage () {
   // We prefer the macro iteration here since '[VLH]' might be '1e9' etc.
   printf("  --init-phase-file=<path>  load initial variable phases (0/1,...)\n");
+  printf ("  --decision-file=<path>    load forced decision variables from file\n");
 
   #define OPTION(N, V, L, H, O, P, R, D) \
   if ((L) == 0 && (H) == 1) \

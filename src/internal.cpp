@@ -1,12 +1,17 @@
 #include "internal.hpp"
-
+#include <fstream>
+#include <vector>
 namespace CaDiCaL {
 
 /*------------------------------------------------------------------------*/
 static Clause external_reason_clause;
 
 Internal::Internal ()
-    : mode (SEARCH), unsat (false), iterating (false),
+    : decision_list (0),      
+      decision_len (0),         
+      decision_pos (0),        
+      decision_active (false),
+      mode (SEARCH), unsat (false), iterating (false),
       localsearching (false), lookingahead (false), preprocessing (false),
       protected_reasons (false), force_saved_phase (false),
       searching_lucky_phases (false), stable (false), reported (false),
@@ -23,6 +28,7 @@ Internal::Internal ()
       best_assigned (0), target_assigned (0), no_conflict_until (0),
       unsat_constraint (false), marked_failed (true), num_assigned (0),
       proof (0), lratbuilder (0), opts (this),
+      
 #ifndef QUIET
       profiles (this), force_phase_messages (false),
 #endif
@@ -72,6 +78,10 @@ Internal::~Internal () {
   if (vals) {
     vals -= vsize;
     delete[] vals;
+  }
+  if (decision_list) {
+    delete [] decision_list;
+    decision_list = 0; 
   }
 }
 
@@ -1126,6 +1136,32 @@ bool Internal::traverse_clauses (ClauseIterator &it) {
     eclause.clear ();
   }
   return true;
+}
+
+void Internal::read_decision_file (const char * path) {
+  std::ifstream file (path);
+  if (!file.is_open ()) {
+    fprintf (stderr, "c [CaDiCaL] FAILED to open decision file: %s\n", path);
+    return;
+  }
+
+  std::vector<int> tmp_list;
+  int var;
+  while (file >> var) {
+    if (var != 0) tmp_list.push_back (abs (var)); // 부호 제거하고 변수 번호만 저장
+  }
+
+  if (!tmp_list.empty ()) {
+    decision_len = tmp_list.size ();
+    decision_list = new int[decision_len];
+    for (int i = 0; i < decision_len; i++) {
+      decision_list[i] = tmp_list[i];
+    }
+    decision_pos = 0;
+    decision_active = true;
+    printf ("c [CaDiCaL] read %d variables from decision file '%s'\n", decision_len, path);
+    fflush (stdout);
+  }
 }
 
 } // namespace CaDiCaL

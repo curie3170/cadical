@@ -367,6 +367,7 @@ int App::main (int argc, char **argv) {
 
   // Set all argument option values to not used yet.
   const char *init_phase_file = 0;
+  const char *decision_file = 0;
   const char *preprocessing_specified = 0, *optimization_specified = 0;
   const char *read_solution_path = 0, *write_result_path = 0;
   const char *dimacs_path = 0, *proof_path = 0;
@@ -451,6 +452,13 @@ int App::main (int argc, char **argv) {
                 init_phase_file, argv[i]);
       else
         init_phase_file = argv[i];
+    } else if (!strcmp (argv[i], "--decision-file")) { 
+      if (++i == argc)
+        APPERR ("argument to '--decision-file' missing");
+      else if (decision_file)
+        APPERR ("multiple decision files specified");
+      else
+        decision_file = argv[i]; 
     } else if (!strcmp (argv[i], "--witness") ||
                !strcmp (argv[i], "--witness=true") ||
                !strcmp (argv[i], "--witness=1"))
@@ -725,6 +733,13 @@ int App::main (int argc, char **argv) {
         fprintf(stderr, "[CaDiCaL] Warning: internal solver state not initialized yet.\n");
     }
   }
+  if (!err && decision_file) {
+  if (solver->internal) {
+      solver->internal->read_decision_file(decision_file);
+  } else {
+      fprintf(stderr, "[CaDiCaL] Warning: internal solver state not initialized yet.\n");
+  }
+}
   if (err)
     APPERR ("%s", err);
   if (read_solution_path) {

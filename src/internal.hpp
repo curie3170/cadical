@@ -122,7 +122,11 @@ struct CubesWithStatus {
 /*------------------------------------------------------------------------*/
 
 struct Internal {
-
+  int * decision_list;     
+  int decision_len;       
+  int decision_pos;        
+  bool decision_active;
+  void read_decision_file (const char * path);
   /*----------------------------------------------------------------------*/
   void read_init_phases_from_file(const std::string &path);
   // The actual internal state of the solver is set and maintained in this

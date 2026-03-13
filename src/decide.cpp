@@ -38,6 +38,23 @@ int Internal::next_decision_variable_with_best_score () {
 }
 
 int Internal::next_decision_variable () {
+  if (decision_active && decision_list) {
+    while (decision_pos < decision_len) {
+      int idx = decision_list[decision_pos++];
+      if (idx <= 0 || idx > max_var) //check validity
+        continue;
+
+      if (vals[idx])
+        continue;
+      LOG ("DECISION-FILE: forced decision var %d (pos %d/%d)", 
+           idx, decision_pos, decision_len);
+      if (decision_pos >= 50) {
+        decision_active = false;
+      }
+      return idx; 
+    }
+    decision_active = false;
+  }
   if (use_scores ())
     return next_decision_variable_with_best_score ();
   else
