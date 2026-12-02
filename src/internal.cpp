@@ -1138,30 +1138,27 @@ bool Internal::traverse_clauses (ClauseIterator &it) {
   return true;
 }
 
-void Internal::read_decision_file (const char * path) {
+void Internal::read_decision_file (const char *path) {
   std::ifstream file (path);
   if (!file.is_open ()) {
-    fprintf (stderr, "c [CaDiCaL] FAILED to open decision file: %s\n", path);
-    return;
+    fprintf (stderr, "c cannot open VSIDS hint file %s\n", path);
+    abort ();
   }
-
-  std::vector<int> tmp_list;
-  int var;
-  while (file >> var) {
-    if (var != 0) tmp_list.push_back (abs (var)); // 부호 제거하고 변수 번호만 저장
+  decision_active = false;
+  std::vector<bool> seen (max_var + 1, false);
+  int external_var, count = 0;
+  while (count < 50 && file >> external_var) {
+    if (external_var <= 0 || external_var > external->max_var) continue;
+    const int idx = abs (external->e2i[external_var]);
+    if (!idx || idx > max_var || seen[idx]) continue;
+    seen[idx] = true;
+    score (idx) = 10000.0;
+    if (scores.contains (idx)) scores.update (idx);
+    else scores.push_back (idx);
+    count++;
   }
-
-  if (!tmp_list.empty ()) {
-    decision_len = tmp_list.size ();
-    decision_list = new int[decision_len];
-    for (int i = 0; i < decision_len; i++) {
-      decision_list[i] = tmp_list[i];
-    }
-    decision_pos = 0;
-    decision_active = true;
-    printf ("c [CaDiCaL] read %d variables from decision file '%s'\n", decision_len, path);
-    fflush (stdout);
-  }
+  printf ("c assigned 10000.0 VSIDS score to top %d variables\n", count);
+  fflush (stdout);
 }
 
 } // namespace CaDiCaL

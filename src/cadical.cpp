@@ -727,8 +727,8 @@ int App::main (int argc, char **argv) {
   }
   if (!err && init_phase_file) {
     if (solver->internal) {
-        solver->internal->read_init_phases_from_file(init_phase_file); //phases.saved
-        solver->internal->force_saved_phase = true;
+        solver->internal->read_init_phases_from_file(init_phase_file); // mapped target/best; saved unchanged
+        solver->internal->force_saved_phase = false; // initialization only
     } else {
         fprintf(stderr, "[CaDiCaL] Warning: internal solver state not initialized yet.\n");
     }
