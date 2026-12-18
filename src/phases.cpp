@@ -18,10 +18,11 @@ void Internal::read_init_phases_from_file (const std::string &path) {
     if (!lit) continue;
     const int idx = abs (lit);
     if (lit < 0) phase = -phase;
-    phases.target[idx] = phases.best[idx] = phase;
+    // Initialize saved phase once as well (not forced; search overwrites it).
+    phases.saved[idx] = phases.target[idx] = phases.best[idx] = phase;
     count++;
   }
-  printf ("c init-phase: applied to target/best (saved unchanged) (%d variables)\n", count);
+  printf ("c init-phase: applied to saved/target/best (initial only) (%d variables)\n", count);
   fflush (stdout);
 }
 
